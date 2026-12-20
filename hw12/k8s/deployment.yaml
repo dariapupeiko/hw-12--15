@@ -14,6 +14,14 @@ spec:
       annotations:
         checksum/config: "wine-api-config-v1"
     spec:
+      initContainers:
+        - name: seed-model
+          image: wine-mlops-api:local
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "cp /app/models/wine-mlp.joblib /models/wine-mlp.joblib"]
+          volumeMounts:
+            - name: model-volume
+              mountPath: /models
       containers:
         - name: api
           image: wine-mlops-api:local
@@ -22,6 +30,8 @@ spec:
             - name: http
               containerPort: 8000
           env:
+            - name: MODEL_PATH
+              value: /models/wine-mlp.joblib
             - name: MAX_BATCH
               valueFrom:
                 configMapKeyRef:
@@ -31,7 +41,7 @@ spec:
               value: /run/secrets/api-key
           volumeMounts:
             - name: model-volume
-              mountPath: /app/models
+              mountPath: /models
             - name: api-key
               mountPath: /run/secrets
               readOnly: true
