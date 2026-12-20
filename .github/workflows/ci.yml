@@ -56,3 +56,19 @@ jobs:
         run: docker build -f docker/serve.Dockerfile -t wine-mlops-api:ci .
       - name: Inspect image metadata
         run: docker image inspect wine-mlops-api:ci --format '{{.Os}}/{{.Architecture}}'
+
+  airflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install Airflow environment
+        run: |
+          uv lock
+          uv sync --locked --group dev --group airflow
+      - name: Validate DAG and ETL
+        run: |
+          uv run pytest tests/test_airflow_dag.py -q
+          uv run python -m wine_mlops.etl_check

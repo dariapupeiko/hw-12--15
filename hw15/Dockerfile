@@ -1,6 +1,6 @@
 FROM apache/airflow:2.10.5-python3.12
 USER root
-RUN pip install --no-cache-dir pandas
+RUN pip install --no-cache-dir pandas apache-airflow-providers-fs
 USER airflow
 WORKDIR /opt/airflow
 COPY --chown=airflow:root src/wine_mlops /opt/airflow/src/wine_mlops
