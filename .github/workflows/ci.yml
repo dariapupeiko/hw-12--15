@@ -28,7 +28,7 @@ jobs:
           uv run ruff check --fix .
           uv run ruff check .
       - name: Tests
-        run: uv run pytest --cov=src/wine_mlops --cov-report=term-missing
+        run: uv run pytest --cov=wine_mlops.api --cov=wine_mlops.model --cov=wine_mlops.etl --cov-report=term-missing --cov-fail-under=85
   manifests:
     runs-on: ubuntu-latest
     steps:
