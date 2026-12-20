@@ -1,0 +1,7 @@
+Release {{ .Release.Name }} is installed.
+
+Create the API key separately if it does not exist:
+  kubectl -n {{ .Release.Namespace }} create secret generic {{ .Values.secret.name }} --from-literal=api-key='<key>'
+
+Check rollout:
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "wine-api.fullname" . }}
