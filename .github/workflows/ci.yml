@@ -32,17 +32,8 @@ jobs:
       - name: Save generated uv lockfile
         uses: actions/upload-artifact@v4
         with:
-          name: uv-lockfile-and-formatted-source
-          path: |
-            uv.lock
-            src/
-            tests/
-            hw15/dags/
-            hw12/
-            hw13/
-            hw14/
-            README.md
-            pyproject.toml
+          name: uv-lockfile
+          path: uv.lock
           if-no-files-found: error
   manifests:
     runs-on: ubuntu-latest
