@@ -34,10 +34,10 @@ spec:
                   name: {{ include "wine-api.fullname" . }}-config
                   key: MAX_BATCH
             - name: API_KEY_FILE
-              value: /run/secrets/api-key
+              value: /etc/wine-secrets/api-key
           volumeMounts:
             - name: api-key
-              mountPath: /run/secrets
+              mountPath: /etc/wine-secrets
               readOnly: true
           readinessProbe:
             httpGet:
