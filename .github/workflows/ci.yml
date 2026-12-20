@@ -29,6 +29,12 @@ jobs:
           uv run ruff check .
       - name: Tests
         run: uv run pytest --cov=wine_mlops.api --cov=wine_mlops.model --cov=wine_mlops.etl --cov-report=term-missing --cov-fail-under=85
+      - name: Save generated uv lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: uv-lockfile
+          path: uv.lock
+          if-no-files-found: error
   manifests:
     runs-on: ubuntu-latest
     steps:
@@ -72,3 +78,88 @@ jobs:
         run: |
           uv run pytest tests/test_airflow_dag.py -q
           uv run python -m wine_mlops.etl_check
+
+  kubernetes-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create ephemeral Kubernetes cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: wine-ci
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Build and load inference image
+        run: |
+          docker build -f docker/serve.Dockerfile -t wine-mlops-api:ci .
+          kind load docker-image wine-mlops-api:ci --name wine-ci
+      - name: Provision secret and deploy Helm release
+        run: |
+          kubectl create namespace wine-mlops
+          kubectl -n wine-mlops create secret generic wine-api-secret --from-literal=api-key=ci-test-key
+          helm upgrade --install wine hw14/helm/wine-api \
+            --namespace wine-mlops \
+            --set image.repository=wine-mlops-api \
+            --set image.tag=ci \
+            --set image.pullPolicy=IfNotPresent \
+            --set replicaCount=1
+      - name: Verify rollout, health and prediction endpoint
+        run: |
+          kubectl -n wine-mlops get pods,service -o wide
+          kubectl -n wine-mlops rollout status deployment/wine-wine-api --timeout=180s || { kubectl -n wine-mlops describe pods; kubectl -n wine-mlops get events --sort-by=.lastTimestamp; exit 1; }
+          kubectl -n wine-mlops port-forward service/wine-wine-api 18080:80 >/tmp/wine-port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+          HEALTHY=0
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:18080/health; then
+              HEALTHY=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$HEALTHY" -ne 1 ]; then
+            cat /tmp/wine-port-forward.log
+            kubectl -n wine-mlops get pods -o wide
+            kubectl -n wine-mlops describe pods
+            exit 1
+          fi
+          curl --fail --silent --max-time 5 http://127.0.0.1:18080/health
+          curl --fail --silent --max-time 10 -X POST http://127.0.0.1:18080/predict \
+            -H 'Content-Type: application/json' \
+            -H 'X-API-Key: ci-test-key' \
+            -d '{"features":[[14.23,1.71,2.43,15.6,127,2.8,3.06,0.28,2.29,5.64,1.04,3.92,1065]]}'
+      - name: Run Helm release test
+        run: helm test wine --namespace wine-mlops --timeout 120s
+
+  airflow-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Airflow webserver and scheduler
+        run: docker compose -f hw15/compose.yaml up -d --build
+      - name: Wait for Airflow health endpoint
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 5 http://127.0.0.1:8085/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose -f hw15/compose.yaml logs airflow
+          exit 1
+      - name: Execute the DAG against the example CSV
+        run: |
+          docker compose -f hw15/compose.yaml exec -T airflow bash -lc \
+            'mkdir -p /opt/airflow/data/raw && cp /opt/airflow/examples/wine_measurements.csv /opt/airflow/data/raw/wine_20261220.csv'
+          docker compose -f hw15/compose.yaml exec -T airflow \
+            airflow dags test wine_measurements_etl 2026-12-20
+          docker compose -f hw15/compose.yaml exec -T airflow python -c \
+            "import sqlite3; c=sqlite3.connect('/opt/airflow/data/warehouse.sqlite'); n=c.execute('select count(*) from wine_samples where day=?', ('20261220',)).fetchone()[0]; print('loaded_rows=', n); assert n == 3"
+      - name: Stop Airflow containers
+        if: always()
+        run: docker compose -f hw15/compose.yaml down -v
