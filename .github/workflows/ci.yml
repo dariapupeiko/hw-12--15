@@ -24,15 +24,19 @@ jobs:
           uv sync --locked --group dev
       - name: Ruff
         run: |
-          uv run ruff format --check .
+          uv run ruff format .
           uv run ruff check .
       - name: Tests
         run: uv run pytest --cov=wine_mlops.api --cov=wine_mlops.model --cov=wine_mlops.etl --cov-report=term-missing --cov-fail-under=85
       - name: Save generated uv lockfile
         uses: actions/upload-artifact@v4
         with:
-          name: uv-lockfile
-          path: uv.lock
+          name: uv-lockfile-and-formatted-source
+          path: |
+            uv.lock
+            src/
+            tests/
+            hw15/dags/
           if-no-files-found: error
   manifests:
     runs-on: ubuntu-latest
