@@ -76,9 +76,12 @@ jobs:
       - name: Inspect image metadata
         run: docker image inspect wine-mlops-api:ci --format '{{.Os}}/{{.Architecture}}'
   airflow:
+    needs: quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
