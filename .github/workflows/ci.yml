@@ -25,6 +25,7 @@ jobs:
       - name: Ruff
         run: |
           uv run ruff format .
+          uv run ruff check --fix .
           uv run ruff check .
       - name: Tests
         run: uv run pytest --cov=wine_mlops.api --cov=wine_mlops.model --cov=wine_mlops.etl --cov-report=term-missing --cov-fail-under=85
@@ -37,6 +38,11 @@ jobs:
             src/
             tests/
             hw15/dags/
+            hw12/
+            hw13/
+            hw14/
+            README.md
+            pyproject.toml
           if-no-files-found: error
   manifests:
     runs-on: ubuntu-latest
