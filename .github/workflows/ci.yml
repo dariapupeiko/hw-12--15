@@ -43,11 +43,6 @@ jobs:
               list(yaml.safe_load_all(path.read_text()))
           print("Kubernetes YAML parsed")
           PY
-      - name: Install local-path storage provisioner
-        run: |
-          kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.31/deploy/local-path-storage.yaml
-          kubectl wait --for=condition=available deployment/local-path-provisioner -n local-path-storage --timeout=120s
-          kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
       - name: Install Helm
         uses: azure/setup-helm@v4
         with:
@@ -87,6 +82,11 @@ jobs:
         uses: helm/kind-action@v1.10.0
         with:
           cluster_name: wine-ci
+      - name: Install local-path storage provisioner
+        run: |
+          kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.31/deploy/local-path-storage.yaml
+          kubectl wait --for=condition=available deployment/local-path-provisioner -n local-path-storage --timeout=120s
+          kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
       - name: Install Helm
         uses: azure/setup-helm@v4
         with:
