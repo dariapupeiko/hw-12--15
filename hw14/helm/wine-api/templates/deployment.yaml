@@ -18,14 +18,6 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
-      initContainers:
-        - name: seed-model
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["sh", "-c", "cp /app/models/wine-mlp.joblib /models/wine-mlp.joblib"]
-          volumeMounts:
-            - name: model-volume
-              mountPath: /models
       containers:
         - name: api
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -44,8 +36,6 @@ spec:
             - name: API_KEY_FILE
               value: /run/secrets/api-key
           volumeMounts:
-            - name: model-volume
-              mountPath: /models
             - name: api-key
               mountPath: /run/secrets
               readOnly: true
@@ -64,8 +54,6 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
-        - name: model-volume
-          emptyDir: {}
         - name: api-key
           secret:
             secretName: {{ .Values.secret.name }}

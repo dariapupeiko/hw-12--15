@@ -6,7 +6,7 @@ The Wine MLP inference service is packaged as a Helm chart. The chart manages th
 - `Chart.yaml`, `values.yaml`, `values.schema.json`
 - templates for config, quota/defaults, Deployment, Service and a Helm test Pod
 - ConfigMap checksum annotation triggers a rolling update when settings change
-- init container copies the model artifact from the immutable application image into a pod-local `emptyDir` volume; no external storage provisioner is required
+- model artifact is bundled in the immutable application image and loaded directly by the API container
 
 ## Validate and install
 ```bash

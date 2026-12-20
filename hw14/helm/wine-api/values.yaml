@@ -8,7 +8,7 @@ service:
   port: 80
 config:
   maxBatch: 16
-  modelPath: /models/wine-mlp.joblib
+  modelPath: /app/models/wine-mlp.joblib
 secret:
   name: wine-api-secret
 resources:
