@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --group dev
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest --cov=src/wine_mlops --cov-report=term-missing --cov-fail-under=75
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Kubernetes YAML
+        run: |
+          python -m pip install --disable-pip-version-check pyyaml
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          for path in Path("hw12/k8s").glob("*.yaml"):
+              list(yaml.safe_load_all(path.read_text()))
+          print("Kubernetes YAML parsed")
+          PY
+      - name: Helm lint
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - run: helm lint hw14/helm/wine-api
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build inference image
+        run: docker build -f docker/serve.Dockerfile -t wine-mlops-api:ci .
+      - name: Inspect image metadata
+        run: docker image inspect wine-mlops-api:ci --format '{{.Os}}/{{.Architecture}}'
