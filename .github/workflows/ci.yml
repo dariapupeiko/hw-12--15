@@ -20,12 +20,11 @@ jobs:
           enable-cache: true
       - name: Resolve and install locked environment
         run: |
-          uv lock
+          uv lock --check
           uv sync --locked --group dev
       - name: Ruff
         run: |
-          uv run ruff format .
-          uv run ruff check --fix .
+          uv run ruff format --check .
           uv run ruff check .
       - name: Tests
         run: uv run pytest --cov=wine_mlops.api --cov=wine_mlops.model --cov=wine_mlops.etl --cov-report=term-missing --cov-fail-under=85
@@ -66,7 +65,7 @@ jobs:
           enable-cache: true
       - name: Install Airflow environment
         run: |
-          uv lock
+          uv lock --check
           uv sync --locked --group dev --group airflow
       - name: Validate DAG and ETL
         run: |
