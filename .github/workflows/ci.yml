@@ -103,7 +103,7 @@ jobs:
       - name: Verify rollout, health and prediction endpoint
         run: |
           kubectl -n wine-mlops get pods,service -o wide
-          kubectl -n wine-mlops rollout status deployment/wine-wine-api --timeout=180s
+          kubectl -n wine-mlops rollout status deployment/wine-wine-api --timeout=180s || { kubectl -n wine-mlops describe pods; kubectl -n wine-mlops get events --sort-by=.lastTimestamp; exit 1; }
           kubectl -n wine-mlops port-forward service/wine-wine-api 18080:80 >/tmp/wine-port-forward.log 2>&1 &
           PF_PID=$!
           trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
