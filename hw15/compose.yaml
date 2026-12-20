@@ -8,6 +8,7 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+      WINE_DATA_DIR: /opt/airflow/data
       AIRFLOW_CONN_FS_DEFAULT: '{"conn_type":"fs"}'
     ports:
       - "8085:8080"
