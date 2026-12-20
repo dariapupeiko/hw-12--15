@@ -1,0 +1,2 @@
+# This homework shares the root uv environment. Install the optional Airflow group:
+# uv sync --group dev --group airflow
