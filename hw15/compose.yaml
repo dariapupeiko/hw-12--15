@@ -13,7 +13,7 @@ services:
     ports:
       - "8085:8080"
     volumes:
-      - airflow-data:/opt/airflow
+      - airflow-data:/opt/airflow/data
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 30s
