@@ -9,5 +9,6 @@ def test_kubernetes_resources_parse():
 
 def test_workflow_has_pull_request_trigger():
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
-    assert "pull_request" in workflow["on"]
+    triggers = workflow.get("on", workflow.get(True))
+    assert "pull_request" in triggers
     assert {"quality", "manifests", "container"} <= set(workflow["jobs"])
