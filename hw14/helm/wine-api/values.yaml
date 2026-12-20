@@ -1,0 +1,25 @@
+replicaCount: 2
+image:
+  repository: wine-mlops-api
+  tag: local
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+config:
+  maxBatch: 16
+  modelPath: /models/wine-mlp.joblib
+persistence:
+  size: 256Mi
+  accessMode: ReadWriteOnce
+secret:
+  name: wine-api-secret
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+quota:
+  enabled: true

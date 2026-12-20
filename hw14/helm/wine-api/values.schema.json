@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "replicaCount": {"type": "integer", "minimum": 1, "maximum": 5},
+    "image": {"type": "object", "required": ["repository", "tag"], "properties": {"repository": {"type": "string", "minLength": 1}, "tag": {"type": "string", "minLength": 1}, "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}}},
+    "config": {"type": "object", "properties": {"maxBatch": {"type": "integer", "minimum": 1, "maximum": 178}, "modelPath": {"type": "string", "minLength": 1}}},
+    "persistence": {"type": "object", "properties": {"size": {"type": "string"}, "accessMode": {"enum": ["ReadWriteOnce", "ReadOnlyMany", "ReadWriteMany"]}}},
+    "quota": {"type": "object", "properties": {"enabled": {"type": "boolean"}}}
+  }
+}
