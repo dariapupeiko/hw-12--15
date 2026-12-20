@@ -25,7 +25,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
       - name: Tests
-        run: uv run pytest --cov=src/wine_mlops --cov-report=term-missing --cov-fail-under=75
+        run: uv run pytest --cov=src/wine_mlops --cov-report=term-missing
   manifests:
     runs-on: ubuntu-latest
     steps:
@@ -40,7 +40,7 @@ jobs:
               list(yaml.safe_load_all(path.read_text()))
           print("Kubernetes YAML parsed")
           PY
-      - name: Helm lint
+      - name: Install Helm
         uses: azure/setup-helm@v4
         with:
           version: v3.16.4

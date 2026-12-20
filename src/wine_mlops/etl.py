@@ -25,8 +25,7 @@ def warehouse_path(data_dir: Path = DATA_DIR) -> Path:
     return data_dir / "warehouse.sqlite"
 
 def extract(day: str, data_dir: Path = DATA_DIR) -> dict:
-    source = raw_path(day, data_dir)
-    frame = pd.read_csv(source, dtype=str, keep_default_na=False)
+    frame = pd.read_csv(raw_path(day, data_dir), dtype=str, keep_default_na=False)
     target = staged_path(day, data_dir)
     target.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(target, index=False)
@@ -55,12 +54,13 @@ def load(day: str, data_dir: Path = DATA_DIR) -> dict:
     frame = pd.read_csv(processed_path(day, data_dir))
     target = warehouse_path(data_dir)
     target.parent.mkdir(parents=True, exist_ok=True)
+    columns = ", ".join(f'"{name}" REAL' for name in FEATURES)
     with sqlite3.connect(target) as db:
-        db.execute("""CREATE TABLE IF NOT EXISTS wine_samples (
-            day TEXT NOT NULL, sample_id TEXT NOT NULL, label INTEGER NOT NULL,
-            payload TEXT NOT NULL, PRIMARY KEY(day, sample_id))""")
+        db.execute(f"""CREATE TABLE IF NOT EXISTS wine_samples (
+            day TEXT NOT NULL, {columns}, label INTEGER NOT NULL,
+            sample_id TEXT NOT NULL, PRIMARY KEY(day, sample_id))""")
         db.execute("DELETE FROM wine_samples WHERE day = ?", (day,))
         frame.assign(day=day).to_sql("wine_samples", db, if_exists="append", index=False)
         count = db.execute("SELECT COUNT(*) FROM wine_samples WHERE day = ?", (day,)).fetchone()[0]
-    return {"day": day, "rows": int(count), "unique_days": int(pd.read_sql_query(
-        "SELECT COUNT(DISTINCT day) AS n FROM wine_samples", db).iloc[0, 0])}
+        days = db.execute("SELECT COUNT(DISTINCT day) FROM wine_samples").fetchone()[0]
+    return {"day": day, "rows": int(count), "unique_days": int(days)}

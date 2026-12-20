@@ -4,4 +4,4 @@ metadata:
   name: wine-api-config
 data:
   MAX_BATCH: "16"
-  MODEL_PATH: "/app/models/wine-mlp.joblib"
+  MODEL_PATH: "/models/wine-mlp.joblib"
