@@ -111,13 +111,21 @@ jobs:
           kubectl -n wine-mlops port-forward service/wine-wine-api 18080:80 >/tmp/wine-port-forward.log 2>&1 &
           PF_PID=$!
           trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+          HEALTHY=0
           for attempt in $(seq 1 40); do
             if curl --fail --silent --max-time 5 http://127.0.0.1:18080/health; then
+              HEALTHY=1
               break
             fi
             sleep 3
           done
-          curl --fail --silent http://127.0.0.1:18080/health
+          if [ "$HEALTHY" -ne 1 ]; then
+            cat /tmp/wine-port-forward.log
+            kubectl -n wine-mlops get pods,pvc -o wide
+            kubectl -n wine-mlops describe pods
+            exit 1
+          fi
+          curl --fail --silent --max-time 5 http://127.0.0.1:18080/health
           curl --fail --silent --max-time 10 -X POST http://127.0.0.1:18080/predict \
             -H 'Content-Type: application/json' \
             -H 'X-API-Key: ci-test-key' \
