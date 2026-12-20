@@ -5,6 +5,9 @@ metadata:
   labels:
     {{- include "wine-api.labels" . | nindent 4 }}
 spec:
+  {{- if .Values.persistence.storageClassName }}
+  storageClassName: {{ .Values.persistence.storageClassName | quote }}
+  {{- end }}
   accessModes:
     - {{ .Values.persistence.accessMode }}
   resources:
