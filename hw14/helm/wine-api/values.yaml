@@ -9,9 +9,6 @@ service:
 config:
   maxBatch: 16
   modelPath: /models/wine-mlp.joblib
-persistence:
-  size: 256Mi
-  accessMode: ReadWriteOnce
 secret:
   name: wine-api-secret
 resources:

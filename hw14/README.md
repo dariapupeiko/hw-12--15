@@ -1,12 +1,12 @@
 # HW14 — Helm chart
 
-The Wine MLP inference service is packaged as a Helm chart. The chart manages the Deployment, Service, ConfigMap, PVC, ResourceQuota and LimitRange. The API key Secret is intentionally provisioned outside Helm so an uninstall or rollback does not delete credentials.
+The Wine MLP inference service is packaged as a Helm chart. The chart manages the Deployment, Service, ConfigMap, ResourceQuota and LimitRange. The API key Secret is intentionally provisioned outside Helm so an uninstall or rollback does not delete credentials.
 
 ## Chart contents
 - `Chart.yaml`, `values.yaml`, `values.schema.json`
-- templates for config, model claim, quota/defaults, Deployment, Service and a Helm test Pod
+- templates for config, quota/defaults, Deployment, Service and a Helm test Pod
 - ConfigMap checksum annotation triggers a rolling update when settings change
-- init container copies the model artifact from the immutable application image into the persistent volume
+- init container copies the model artifact from the immutable application image into a pod-local `emptyDir` volume; no external storage provisioner is required
 
 ## Validate and install
 ```bash

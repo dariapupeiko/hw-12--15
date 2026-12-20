@@ -65,8 +65,7 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
         - name: model-volume
-          persistentVolumeClaim:
-            claimName: {{ include "wine-api.fullname" . }}-models
+          emptyDir: {}
         - name: api-key
           secret:
             secretName: {{ .Values.secret.name }}
