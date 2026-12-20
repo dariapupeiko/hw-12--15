@@ -11,4 +11,7 @@ spec:
   containers:
     - name: curl
       image: curlimages/curl:8.10.1
-      command: ["sh", "-c", "curl --fail http://{{ include "wine-api.fullname" . }}:{{ .Values.service.port }}/health"]
+      command: ["sh", "-c"]
+      args:
+        - |
+          curl --fail "http://{{ include "wine-api.fullname" . }}:{{ .Values.service.port }}/health"

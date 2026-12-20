@@ -19,7 +19,7 @@ def main() -> int:
             print(f"FAIL {name}: {exc}")
     record("cluster is reachable", lambda: run("cluster-info").splitlines()[0])
     record("deployment is available", lambda: run("-n", "wine-mlops", "rollout", "status", "deployment/wine-api", "--timeout=120s"))
-    record("service and persistent claim exist", lambda: run("-n", "wine-mlops", "get", "service,w,pvc", "-o", "name"))
+    record("service, pods and persistent claim exist", lambda: run("-n", "wine-mlops", "get", "service,pods,pvc", "-o", "name"))
     report = {"homework": "hw12", "checks": checks, "passed": all(x["passed"] for x in checks)}
     output = Path("hw12/k8s-check.json")
     output.write_text(json.dumps(report, indent=2) + "\n")
